@@ -1,0 +1,16 @@
+{
+  "name": "signed-confirmation-call",
+  "version": "0.1.0",
+  "description": "A voice agent on Twilio Conversation Relay that confirms a high-stakes action, survives interruptions and corrections, and issues a signed receipt.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts",
+    "suite": "node suite/run.ts"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}

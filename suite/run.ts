@@ -8,9 +8,12 @@ import { Confirmation } from '../src/flow.ts';
 import { issue, verifySigned } from '../src/receipt.ts';
 import { understand } from '../src/understand.ts';
 import { modelFromEnv } from '../src/model.ts';
-import { CASES, SUITE_TODAY } from './cases.ts';
+import { CASES as MAIN, SUITE_TODAY } from './cases.ts';
+import { HELDOUT } from './heldout.ts';
 
 const label = process.argv.includes('--label') ? process.argv[process.argv.indexOf('--label') + 1] : 'run';
+const set = process.argv.includes('--set') ? process.argv[process.argv.indexOf('--set') + 1] : 'main';
+const CASES = set === 'heldout' ? HELDOUT : MAIN;
 const model = modelFromEnv();
 const rows = [];
 for (const k of CASES) {
@@ -55,7 +58,7 @@ const corrCases = rows.filter((r) => CASES.find((k) => k.id === r.id)!.expect.co
 const caught = corrCases.filter((r) => r.detailsOk && r.correctionsOk).length;
 const issued = rows.filter((r) => r.receipt);
 const summary = {
-  label, model: model ? 'model' : 'rules only', cases: n, pass,
+  label, set, model: model ? (process.env.MODEL_LABEL ?? 'the model') : 'rules only', cases: n, pass,
   correctionsCaught: `${caught}/${corrCases.length}`,
   receiptsIssued: issued.length,
   receiptTranscriptMatch: `${issued.filter((r) => r.transcriptMatch).length}/${issued.length}`,
@@ -64,10 +67,10 @@ const summary = {
   refusedModelEdits: rows.reduce((a, r) => a + r.refusedEdits, 0),
 };
 mkdirSync('results', { recursive: true });
-writeFileSync(`results/suite-${label}.json`, JSON.stringify({ summary, rows }, null, 1));
-const md = [`# Scenario suite: ${label}`, '', '```', JSON.stringify(summary, null, 1), '```', '',
+writeFileSync(`results/suite-${set}-${label}.json`, JSON.stringify({ summary, rows }, null, 1));
+const md = [`# Scenario suite (${set}): ${label}`, '', '```', JSON.stringify(summary, null, 1), '```', '',
   '| Case | Group | Outcome | Details | Corrections | Receipt | Pass |', '|---|---|---|---|---|---|---|',
   ...rows.map((r) => `| ${r.id} | ${r.group} | ${r.outcome}${r.outcomeOk ? '' : ' (miss)'} | ${r.detailsOk ? 'ok' : 'miss'} | ${r.corrections}${r.correctionsOk ? '' : ' (miss)'} | ${r.receipt ? (r.transcriptMatch ? 'signed, matches' : 'signed, MISMATCH') : 'none'}${r.receiptOk ? '' : ' (miss)'} | ${r.pass ? 'yes' : 'no'} |`)];
-writeFileSync(`results/SUITE-${label}.md`, md.join('\n') + '\n');
+writeFileSync(`results/SUITE-${set}-${label}.md`, md.join('\n') + '\n');
 console.log(JSON.stringify(summary, null, 1));
 for (const r of rows.filter((x) => !x.pass)) console.log(`\nMISS ${r.id} (${r.group}): outcome ${r.outcome}, corrections ${r.corrections}, failed checks ${r.failed.join(', ')}\n  ${r.transcript.join('\n  ')}`);

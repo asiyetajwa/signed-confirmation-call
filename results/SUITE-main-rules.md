@@ -1,8 +1,9 @@
-# Scenario suite: rules
+# Scenario suite (main): rules
 
 ```
 {
  "label": "rules",
+ "set": "main",
  "model": "rules only",
  "cases": 24,
  "pass": 24,

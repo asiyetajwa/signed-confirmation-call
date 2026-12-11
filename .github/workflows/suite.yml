@@ -1,0 +1,63 @@
+name: Scenario suite
+
+# Runs the planted suite (main and held-out) through the same understanding, flow and receipt code a live call uses:
+# once on rules only, once with the model on Vertex AI (signed in keylessly through GitHub's OIDC provider, GCP
+# credits). Results are committed under results/.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Vertex AI model id"
+        default: "gemini-3.8-flash"
+  push:
+    branches: [main]
+    paths: ['.github/workflows/suite.yml'] # rev 1
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: suite
+  cancel-in-progress: false
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODEL_ID: ${{ inputs.model || 'gemini-3.8-flash' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci || npm install
+      - run: npm test
+      - name: Rules only
+        run: |
+          node suite/run.ts --label rules
+          node suite/run.ts --set heldout --label rules
+      - uses: google-github-actions/auth@v2
+        id: auth
+        with:
+          workload_identity_provider: projects/828511809896/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: ple-harness-dev@dribble360.iam.gserviceaccount.com
+          token_format: access_token
+      - name: With the model
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          GCP_PROJECT: dribble360
+          MODEL: ${{ env.MODEL_ID }}
+          MODEL_LABEL: the model
+        run: |
+          case "$MODEL" in gemini-*) ;; *) echo "::error::$MODEL is not covered by the credits"; exit 1 ;; esac
+          node suite/run.ts --label model
+          node suite/run.ts --set heldout --label model
+      - name: Commit results
+        run: |
+          git config user.name "Brian Simiyu"
+          git config user.email "foundermode.press@gmail.com"
+          git add results/
+          git commit -qm "Suite results: rules and model, main and held-out" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

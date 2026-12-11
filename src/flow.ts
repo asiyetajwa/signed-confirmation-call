@@ -143,7 +143,7 @@ export class Confirmation {
           this.outcome = 'unconfirmed';
           return { say: this.agent(tx.giveup), end: true, langChanged };
         }
-        const lead = r.refused.length ? tx.refused : /\b(guess|maybe|probably|think|suppose|quizás|tal vez|creo)\b/i.test(said) ? tx.hedge : tx.unclear;
+        const lead = r.refused.length ? tx.refused : /(?<![\p{L}\p{N}])(guess|maybe|probably|think|suppose|quizás|tal vez|creo)(?![\p{L}\p{N}])/iu.test(said) ? tx.hedge : tx.unclear;
         return { say: this.agent(lead + rb() + tx.approve, rb()), end: false, langChanged };
       }
     }

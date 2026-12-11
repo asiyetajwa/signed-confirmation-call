@@ -1,6 +1,7 @@
 {
  "summary": {
   "label": "rules",
+  "set": "main",
   "model": "rules only",
   "cases": 24,
   "pass": 24,
@@ -25,7 +26,7 @@
    "receiptVerifies": true,
    "transcriptMatch": true,
    "refusedEdits": 0,
-   "msPerTurn": 2,
+   "msPerTurn": 5,
    "failed": [],
    "transcript": [
     "agent: Hi, this is the confirmation line. Before the accounts team releases a supplier payment, I need you to confirm it. A payment of $4,850 to Harbor Plumbing, on Monday, January 18, from the account ending 4 4 1 2. Is every detail correct?",
@@ -47,7 +48,7 @@
    "receiptVerifies": true,
    "transcriptMatch": true,
    "refusedEdits": 0,
-   "msPerTurn": 1,
+   "msPerTurn": 2,
    "failed": [],
    "transcript": [
     "agent: Hi, this is the confirmation line. Before the accounts team releases a supplier payment, I need you to confirm it. A payment of $4,850 to Harbor Plumbing, on Monday, January 18, from the account ending 4 4 1 2. Is every detail correct?",

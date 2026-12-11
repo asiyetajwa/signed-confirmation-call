@@ -18,12 +18,12 @@ export interface Reading {
   by: 'model' | 'rules';
 }
 
-const YES = /\b(yes|yeah|yep|yup|correct|that'?s (right|correct)|confirm(ed)?|i confirm|go ahead|approved?|do it|sí|si|correcto|confirmo|de acuerdo|adelante)\b/i;
-const HEDGE = /\b(i guess|maybe|probably|i think( so)?|not sure|kind of|sort of|i suppose|quizás|tal vez|creo que)\b/i;
-const NO = /\b(no|nope|wrong|not right|incorrect|that'?s not|isn'?t right|incorrecto|está mal)\b/i;
-const STOP = /\b(cancel|stop|don'?t (pay|send|do)|hold off|abort|hang up|cancela(r)?|detén|no pagues)\b/i;
-const REPEAT = /\b(repeat|say (that|it) again|come again|what was (that|the)|one more time|pardon|sorry\?|repite|otra vez)\b/i;
-const SPANISH = /\b(sí|hola|correcto|cuenta|pago|fecha|importe|dólares|el día|cambia|no es|está mal|confirmo|español)\b/i;
+const YES = /(?<![\p{L}\p{N}])(yes|yeah|yep|yup|correct|that'?s (right|correct)|confirm(ed)?|i confirm|go ahead|approved?|do it|sí|si|correcto|confirmo|de acuerdo|adelante)(?![\p{L}\p{N}])/iu;
+const HEDGE = /(?<![\p{L}\p{N}])(i guess|maybe|probably|i think( so)?|not sure|kind of|sort of|i suppose|quizás|tal vez|creo que)(?![\p{L}\p{N}])/iu;
+const NO = /(?<![\p{L}\p{N}])(no|nope|wrong|not right|incorrect|that'?s not|isn'?t right|incorrecto|está mal)(?![\p{L}\p{N}])/iu;
+const STOP = /(?<![\p{L}\p{N}])(cancel|stop|don'?t (pay|send|do)|hold off|abort|hang up|cancela(r)?|detén|no pagues)(?![\p{L}\p{N}])/iu;
+const REPEAT = /(?<![\p{L}\p{N}])(repeat|say (that|it) again|come again|what was (that|the)|one more time|pardon|sorry\?|repite|otra vez)(?![\p{L}\p{N}])/iu;
+const SPANISH = /(?<![\p{L}\p{N}])(sí|hola|correcto|cuenta|pago|fecha|importe|dólares|el día|cambia|no es|está mal|confirmo|español)(?![\p{L}\p{N}])/iu;
 
 export function detectLang(text: string, hint?: string): Lang {
   if (hint && /^es/i.test(hint)) return 'es';
